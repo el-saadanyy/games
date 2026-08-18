@@ -1,0 +1,72 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ site_info.site_title|default:"Django Games Hub" }}{% endblock %}</title>
+  
+  <!-- Core Design System CSS -->
+  <link rel="stylesheet" href="{% static 'games/css/main.css' %}">
+  
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <!-- Top Global Navigation Bar -->
+  <header class="site-navbar">
+    <div class="nav-inner">
+      <a class="brand-logo" href="{% url 'home' %}">
+        <span>🎮</span>
+        <span>{{ site_info.site_title|default:"Django Games" }}</span>
+        <span class="brand-badge">Lab 2</span>
+      </a>
+
+      <nav aria-label="Main Navigation">
+        <ul class="nav-links">
+          <li>
+            <a class="nav-item-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'home' %}">
+              Home
+            </a>
+          </li>
+          <li>
+            <a class="nav-item-link {% if request.resolver_match.url_name == 'chess' %}active{% endif %}" href="{% url 'chess' %}">
+              Chess
+            </a>
+          </li>
+          <li>
+            <a class="nav-item-link {% if request.resolver_match.url_name == 'snakes_ladders' %}active{% endif %}" href="{% url 'snakes_ladders' %}">
+              Snakes &amp; Ladders
+            </a>
+          </li>
+          <li>
+            <a class="nav-item-link {% if request.resolver_match.url_name == 'tic_tac_toe' %}active{% endif %}" href="{% url 'tic_tac_toe' %}">
+              Tic-Tac-Toe
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="page-container">
+    {% block content %}
+    {% endblock %}
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>
+        <span class="footer-highlight">Django Games Lab</span> &mdash; 
+        Project: <code>task1_project</code> &bull; App: <code>games</code>
+      </p>
+      <p>
+        Built with Django Template Language (DTL), Static CSS &amp; Static JavaScript.
+      </p>
+    </div>
+  </footer>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

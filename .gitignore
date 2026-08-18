@@ -21,3 +21,6 @@ env/
 
 # Django local logs
 *.log
+
+# Django database (local only)
+db.sqlite3

@@ -1,151 +1,81 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Games Lab</title>
-    <style>
-        :root {
-            --bg-color: #0f172a;
-            --bg-gradient-end: #111827;
-            --surface-color: #1e293b;
-            --surface-hover: #334155;
-            --text-color: #f8fafc;
-            --text-muted: #94a3b8;
-            --primary-color: #6366f1;
-            --secondary-color: #22d3ee;
-            --accent-color: #f472b6;
-            --border-color: #475569;
-            --shadow: 0 10px 30px rgba(15, 23, 42, 0.45);
-            --radius: 16px;
-            --spacing-xs: 0.5rem;
-            --spacing-sm: 1rem;
-            --spacing-md: 1.5rem;
-            --spacing-lg: 2rem;
-            --spacing-xl: 3rem;
-        }
+{% extends 'games/base.html' %}
+{% load static %}
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+{% block title %}{{ site_info.site_title|default:"Django Games Hub" }} - Home{% endblock %}
 
-        body {
-            min-height: 100vh;
-            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(160deg, var(--bg-color), var(--bg-gradient-end));
-            color: var(--text-color);
-            line-height: 1.6;
-            padding: var(--spacing-md);
-        }
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'games/css/home.css' %}">
+{% endblock %}
 
-        .container {
-            max-width: 960px;
-            margin: 0 auto;
-        }
+{% block content %}
+<!-- Hero Banner -->
+<section class="hero-section">
+  <div class="hero-pill">
+    <span>✨</span> {{ site_info.lab_label|default:"Django Lab 2" }}
+  </div>
+  <h1 class="hero-title">{{ site_info.site_title|default:"Django Games Hub" }}</h1>
+  <p class="hero-subtitle">
+    {{ site_info.tagline|default:"Explore classic interactive browser games rendered dynamically with Django Template Language." }}
+  </p>
 
-        header {
-            text-align: center;
-            margin-bottom: var(--spacing-xl);
-        }
-
-        h1 {
-            font-size: clamp(2rem, 5vw, 3rem);
-            margin-bottom: var(--spacing-sm);
-        }
-
-        .subtitle {
-            color: var(--text-muted);
-            max-width: 640px;
-            margin: 0 auto;
-        }
-
-        .game-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: var(--spacing-md);
-        }
-
-        .game-card {
-            background: var(--surface-color);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            padding: var(--spacing-lg);
-            transition: transform 0.2s ease, background 0.2s ease;
-        }
-
-        .game-card:hover {
-            transform: translateY(-4px);
-            background: var(--surface-hover);
-        }
-
-        .game-card h2 {
-            color: var(--secondary-color);
-            margin-bottom: var(--spacing-xs);
-        }
-
-        .game-card p {
-            color: var(--text-muted);
-            margin-bottom: var(--spacing-md);
-        }
-
-        .game-link {
-            display: inline-block;
-            background: var(--primary-color);
-            color: var(--text-color);
-            text-decoration: none;
-            padding: var(--spacing-xs) var(--spacing-md);
-            border-radius: calc(var(--radius) / 2);
-            font-weight: 600;
-        }
-
-        .game-link:hover {
-            background: var(--accent-color);
-        }
-
-        footer {
-            margin-top: var(--spacing-xl);
-            text-align: center;
-            color: var(--text-muted);
-            font-size: 0.95rem;
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <header>
-            <h1>Django Games Lab</h1>
-            <p class="subtitle">
-                Choose one of three simple browser games. Each page is rendered by a Django view
-                and uses a Django template with embedded CSS and JavaScript.
-            </p>
-        </header>
-
-        <section class="game-grid">
-            <article class="game-card">
-                <h2>Simple Chess</h2>
-                <p>Move pieces on an 8x8 board with basic rules and turn-based play.</p>
-                <a class="game-link" href="{% url 'chess' %}">Play Chess</a>
-            </article>
-
-            <article class="game-card">
-                <h2>Snakes and Ladders</h2>
-                <p>Roll the dice, climb ladders, avoid snakes, and reach square 100 first.</p>
-                <a class="game-link" href="{% url 'snakes_ladders' %}">Play Snakes &amp; Ladders</a>
-            </article>
-
-            <article class="game-card">
-                <h2>Tic-Tac-Toe</h2>
-                <p>Take turns placing X and O on a 3x3 board until someone wins or draws.</p>
-                <a class="game-link" href="{% url 'tic_tac_toe' %}">Play Tic-Tac-Toe</a>
-            </article>
-        </section>
-
-        <footer>
-            Django Lab &mdash; Project: task1_project &mdash; App: games
-        </footer>
+  <div class="hero-stats">
+    <div class="stat-item">
+      <span>🎮 Available Games:</span>
+      <strong>{{ games|length }}</strong>
     </div>
-</body>
-</html>
+    <div class="stat-item">
+      <span>⭐ Featured Titles:</span>
+      <strong>{{ featured_count|default:"0" }}</strong>
+    </div>
+    <div class="stat-item">
+      <span>🎨 Design:</span>
+      <strong>Light Blue / لبني</strong>
+    </div>
+  </div>
+</section>
+
+<!-- Dynamic Game Catalog Grid -->
+<section class="game-grid" aria-label="Game Catalog">
+  {% for game in games %}
+    <article class="game-card">
+      <div class="game-card-header">
+        <div class="game-icon-box" aria-hidden="true">
+          {{ game.icon|default:"🕹️" }}
+        </div>
+        <div class="game-meta-badges">
+          {% if game.featured %}
+            <span class="badge badge-cyan">Featured</span>
+          {% endif %}
+          <span class="badge badge-difficulty-{{ game.difficulty|lower }}">
+            {{ game.difficulty|upper }}
+          </span>
+        </div>
+      </div>
+
+      <h2 class="game-card-title">{{ game.title|title }}</h2>
+      <span class="game-card-category">{{ game.category|default:"Classic"|title }}</span>
+
+      <p class="game-card-desc">
+        {{ game.description }}
+      </p>
+
+      {% if game.tags %}
+        <div class="game-card-tags">
+          {% for tag in game.tags %}
+            <span class="tag-pill">{{ tag }}</span>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <div class="game-card-footer">
+        <span class="game-card-players">👥 {{ game.players|default:"2 Players" }}</span>
+        <a class="game-card-link" href="{% url game.url_name %}">
+          Play {{ game.title|title }} &rarr;
+        </a>
+      </div>
+    </article>
+  {% empty %}
+    <p>No games currently available in the catalog.</p>
+  {% endfor %}
+</section>
+{% endblock %}

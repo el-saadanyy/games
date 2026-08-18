@@ -1,0 +1,172 @@
+/* ==========================================================================
+   SNAKES AND LADDERS STYLES
+   Theme: Light Blue Board & Player Cards
+   ========================================================================== */
+
+:root {
+  --board-light: #e0f2fe;             /* Very Light Sky Ice */
+  --board-dark: #bae6fd;              /* Soft Sky Blue */
+  --cell-text-color: #0c1e36;         /* Deep Navy Text on board */
+  --snake-color: #f43f5e;             /* Rose Red Snake */
+  --ladder-color: #0284c7;            /* Blue Ladder */
+  --player-one-color: #0284c7;        /* Player 1 Sky Blue */
+  --player-two-color: #06b6d4;        /* Player 2 Vibrant Cyan */
+  --token-border-color: #ffffff;
+}
+
+.snakes-ladders-container {
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+/* Player Info Section */
+.player-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
+}
+
+.player-card {
+  flex: 1 1 220px;
+  background: var(--surface-hover);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
+  transition: all var(--transition-fast);
+}
+
+.player-card strong {
+  display: block;
+  font-size: 1rem;
+  margin-bottom: 2px;
+}
+
+.player-card p {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.player-card p span {
+  font-weight: 700;
+  color: var(--text-color);
+}
+
+.player-card.active {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: var(--primary);
+  box-shadow: 0 0 16px var(--primary-glow);
+}
+
+.player-card.player-one {
+  border-left: 6px solid var(--player-one-color);
+}
+
+.player-card.player-two {
+  border-left: 6px solid var(--player-two-color);
+}
+
+/* 100-Cell Board */
+.board-wrapper {
+  overflow-x: auto;
+  margin-bottom: var(--spacing-md);
+  padding: var(--spacing-xs);
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: var(--radius);
+  border: 1px solid var(--border-subtle);
+}
+
+#board {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(42px, 1fr));
+  width: min(100%, 720px);
+  margin: 0 auto;
+  border: 4px solid var(--primary);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+
+.cell {
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  font-size: 0.75rem;
+  padding: 2px;
+  text-align: center;
+  transition: filter var(--transition-fast);
+}
+
+.cell.light {
+  background: var(--board-light);
+  color: var(--cell-text-color);
+}
+
+.cell.dark {
+  background: var(--board-dark);
+  color: var(--cell-text-color);
+}
+
+.cell-number {
+  font-weight: 800;
+  font-size: 0.82rem;
+}
+
+.cell-mark {
+  font-size: 0.62rem;
+  font-weight: 800;
+  margin-top: 1px;
+  line-height: 1.1;
+}
+
+.cell-mark.snake {
+  color: var(--snake-color);
+}
+
+.cell-mark.ladder {
+  color: var(--ladder-color);
+}
+
+/* Tokens */
+.tokens-container {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+}
+
+.token {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--token-border-color);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  animation: popIn 0.2s ease;
+}
+
+.token.player-one {
+  background: var(--player-one-color);
+}
+
+.token.player-two {
+  background: var(--player-two-color);
+}
+
+@keyframes popIn {
+  0% { transform: scale(0.5); }
+  100% { transform: scale(1); }
+}
+
+#dice-result {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--primary);
+  background: var(--primary-subtle);
+  border: 1px solid var(--primary-border);
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+}

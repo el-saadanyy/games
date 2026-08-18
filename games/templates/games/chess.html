@@ -1,487 +1,56 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simple Chess</title>
-    <style>
-        :root {
-            --bg-color: #1a1a2e;
-            --surface-color: #16213e;
-            --text-color: #eaeaea;
-            --text-muted: #a0aec0;
-            --primary-color: #e94560;
-            --secondary-color: #0f3460;
-            --accent-color: #ffd700;
-            --border-color: #4a5568;
-            --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-            --radius: 12px;
-            --spacing-xs: 0.5rem;
-            --spacing-sm: 1rem;
-            --spacing-md: 1.5rem;
-            --spacing-lg: 2rem;
-            --board-light: #f0d9b5;
-            --board-dark: #b58863;
-            --selected-color: rgba(255, 215, 0, 0.55);
-            --possible-color: rgba(76, 175, 80, 0.45);
-            --piece-white: #ffffff;
-            --piece-black: #111111;
-            --piece-shadow: #000000;
-            --btn-hover-text: #111111;
-        }
+{% extends 'games/base.html' %}
+{% load static %}
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+{% block title %}{{ game_title|default:"Simple Chess" }} - Django Games{% endblock %}
 
-        body {
-            min-height: 100vh;
-            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-            background: var(--bg-color);
-            color: var(--text-color);
-            padding: var(--spacing-md);
-        }
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'games/css/chess.css' %}">
+{% endblock %}
 
-        .container {
-            max-width: 760px;
-            margin: 0 auto;
-        }
+{% block content %}
+<div class="chess-container">
+  <a class="nav-back-link" href="{% url 'home' %}">
+    &larr; Back to Games Catalog
+  </a>
 
-        .nav-link {
-            color: var(--accent-color);
-            text-decoration: none;
-            display: inline-block;
-            margin-bottom: var(--spacing-sm);
-        }
+  <header class="game-header">
+    <div class="game-header-top">
+      <h1>{{ game_title|title }}</h1>
+      <div class="game-meta-badges">
+        <span class="badge badge-primary">{{ category|default:"Strategy"|title }}</span>
+        <span class="badge badge-difficulty-{{ difficulty|lower }}">{{ difficulty|upper }}</span>
+        <span class="badge badge-cyan">{{ players_mode|default:"2 Players" }}</span>
+      </div>
+    </div>
+    <p class="game-tagline">{{ game_tagline|default:"Classic 8x8 Board Game" }}</p>
+  </header>
 
-        .nav-link:hover {
-            text-decoration: underline;
-        }
+  {% if rules %}
+    <details class="rules-panel" open>
+      <summary>How to Play &amp; Rules</summary>
+      <ul>
+        {% for rule in rules %}
+          <li>{{ rule }}</li>
+        {% endfor %}
+      </ul>
+    </details>
+  {% endif %}
 
-        header {
-            margin-bottom: var(--spacing-md);
-        }
-
-        h1 {
-            margin-bottom: var(--spacing-xs);
-        }
-
-        .instructions {
-            color: var(--text-muted);
-            margin-bottom: var(--spacing-md);
-        }
-
-        .game-panel {
-            background: var(--surface-color);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            padding: var(--spacing-md);
-        }
-
-        .status-bar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: var(--spacing-sm);
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: var(--spacing-md);
-        }
-
-        #turn-display {
-            font-weight: 700;
-            color: var(--accent-color);
-        }
-
-        .board-wrapper {
-            display: flex;
-            justify-content: center;
-            margin-bottom: var(--spacing-md);
-        }
-
-        #chess-board {
-            display: grid;
-            grid-template-columns: repeat(8, minmax(36px, 1fr));
-            width: min(100%, 480px);
-            aspect-ratio: 1;
-            border: 4px solid var(--border-color);
-            border-radius: calc(var(--radius) / 2);
-            overflow: hidden;
-        }
-
-        .square {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: clamp(1.4rem, 4vw, 2.2rem);
-            cursor: pointer;
-            user-select: none;
-            transition: background 0.15s ease;
-        }
-
-        .square.light {
-            background: var(--board-light);
-        }
-
-        .square.dark {
-            background: var(--board-dark);
-        }
-
-        .square.selected {
-            background: var(--selected-color) !important;
-        }
-
-        .square.possible {
-            box-shadow: inset 0 0 0 4px var(--possible-color);
-        }
-
-        .square.white-piece {
-            color: var(--piece-white);
-            text-shadow: 0 0 2px var(--piece-shadow), 0 0 4px var(--piece-shadow);
-        }
-
-        .square.black-piece {
-            color: var(--piece-black);
-        }
-
-        .controls {
-            display: flex;
-            gap: var(--spacing-sm);
-            flex-wrap: wrap;
-        }
-
-        button {
-            background: var(--primary-color);
-            color: var(--text-color);
-            border: none;
-            border-radius: calc(var(--radius) / 2);
-            padding: var(--spacing-xs) var(--spacing-md);
-            font-size: 1rem;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background: var(--accent-color);
-            color: var(--btn-hover-text);
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <a class="nav-link" href="{% url 'home' %}">&larr; Back to Games Home</a>
-
-        <header>
-            <h1>Simple Chess</h1>
-            <p class="instructions">
-                Click a piece to select it, then click a highlighted square to move.
-                White moves first. Basic piece movement is enforced; advanced rules
-                like castling and en passant are not included.
-            </p>
-        </header>
-
-        <section class="game-panel">
-            <div class="status-bar">
-                <p id="turn-display">White's turn</p>
-                <div class="controls">
-                    <button type="button" id="reset-btn">Reset Game</button>
-                </div>
-            </div>
-
-            <div class="board-wrapper">
-                <div id="chess-board" aria-label="Chess board"></div>
-            </div>
-        </section>
+  <section class="game-panel">
+    <div class="status-bar">
+      <p id="turn-display">White's turn</p>
+      <div class="controls">
+        <button type="button" id="reset-btn">Reset Game</button>
+      </div>
     </div>
 
-    <script>
-        const INITIAL_BOARD = [
-            ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'],
-            ['p', 'p', 'p', 'p', 'p', 'p', 'p', 'p'],
-            ['', '', '', '', '', '', '', ''],
-            ['', '', '', '', '', '', '', ''],
-            ['', '', '', '', '', '', '', ''],
-            ['', '', '', '', '', '', '', ''],
-            ['P', 'P', 'P', 'P', 'P', 'P', 'P', 'P'],
-            ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R'],
-        ];
+    <div class="board-wrapper">
+      <div id="chess-board" aria-label="Chess board"></div>
+    </div>
+  </section>
+</div>
+{% endblock %}
 
-        const PIECE_SYMBOLS = {
-            K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘', P: '♙',
-            k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟',
-        };
-
-        let board = [];
-        let currentPlayer = 'white';
-        let selectedSquare = null;
-        let possibleMoves = [];
-        let gameOver = false;
-
-        const boardElement = document.getElementById('chess-board');
-        const turnDisplay = document.getElementById('turn-display');
-        const resetButton = document.getElementById('reset-btn');
-
-        function isWhite(piece) {
-            return piece && piece === piece.toUpperCase();
-        }
-
-        function isBlack(piece) {
-            return piece && piece === piece.toLowerCase();
-        }
-
-        function pieceBelongsToCurrentPlayer(piece) {
-            if (!piece) {
-                return false;
-            }
-            return currentPlayer === 'white' ? isWhite(piece) : isBlack(piece);
-        }
-
-        function cloneBoard(sourceBoard) {
-            return sourceBoard.map((row) => row.slice());
-        }
-
-        function inBounds(row, col) {
-            return row >= 0 && row < 8 && col >= 0 && col < 8;
-        }
-
-        function getSquareKey(row, col) {
-            return row + '-' + col;
-        }
-
-        function isEmpty(row, col) {
-            return board[row][col] === '';
-        }
-
-        function isEnemy(row, col) {
-            const piece = board[row][col];
-            if (!piece) {
-                return false;
-            }
-            return currentPlayer === 'white' ? isBlack(piece) : isWhite(piece);
-        }
-
-        function addMove(moves, row, col) {
-            if (!inBounds(row, col)) {
-                return;
-            }
-            if (isEmpty(row, col) || isEnemy(row, col)) {
-                moves.push({ row, col });
-            }
-        }
-
-        function addRayMoves(moves, startRow, startCol, directions) {
-            for (const [rowStep, colStep] of directions) {
-                let row = startRow + rowStep;
-                let col = startCol + colStep;
-
-                while (inBounds(row, col)) {
-                    if (isEmpty(row, col)) {
-                        moves.push({ row, col });
-                    } else {
-                        if (isEnemy(row, col)) {
-                            moves.push({ row, col });
-                        }
-                        break;
-                    }
-                    row += rowStep;
-                    col += colStep;
-                }
-            }
-        }
-
-        function getPawnMoves(row, col, piece) {
-            const moves = [];
-            const isWhitePawn = piece === 'P';
-            const direction = isWhitePawn ? -1 : 1;
-            const startRow = isWhitePawn ? 6 : 1;
-
-            const forwardRow = row + direction;
-            if (inBounds(forwardRow, col) && isEmpty(forwardRow, col)) {
-                moves.push({ row: forwardRow, col });
-
-                const doubleRow = row + direction * 2;
-                if (row === startRow && isEmpty(doubleRow, col)) {
-                    moves.push({ row: doubleRow, col });
-                }
-            }
-
-            for (const colOffset of [-1, 1]) {
-                const captureCol = col + colOffset;
-                if (inBounds(forwardRow, captureCol) && isEnemy(forwardRow, captureCol)) {
-                    moves.push({ row: forwardRow, col: captureCol });
-                }
-            }
-
-            return moves;
-        }
-
-        function getLegalMoves(row, col) {
-            const piece = board[row][col];
-            if (!piece) {
-                return [];
-            }
-
-            const pieceType = piece.toLowerCase();
-            const moves = [];
-
-            if (pieceType === 'p') {
-                return getPawnMoves(row, col, piece);
-            }
-
-            if (pieceType === 'n') {
-                const knightMoves = [
-                    [-2, -1], [-2, 1], [-1, -2], [-1, 2],
-                    [1, -2], [1, 2], [2, -1], [2, 1],
-                ];
-                for (const [rowOffset, colOffset] of knightMoves) {
-                    addMove(moves, row + rowOffset, col + colOffset);
-                }
-                return moves;
-            }
-
-            if (pieceType === 'b') {
-                addRayMoves(moves, row, col, [[-1, -1], [-1, 1], [1, -1], [1, 1]]);
-                return moves;
-            }
-
-            if (pieceType === 'r') {
-                addRayMoves(moves, row, col, [[-1, 0], [1, 0], [0, -1], [0, 1]]);
-                return moves;
-            }
-
-            if (pieceType === 'q') {
-                addRayMoves(moves, row, col, [
-                    [-1, 0], [1, 0], [0, -1], [0, 1],
-                    [-1, -1], [-1, 1], [1, -1], [1, 1],
-                ]);
-                return moves;
-            }
-
-            if (pieceType === 'k') {
-                for (let rowOffset = -1; rowOffset <= 1; rowOffset += 1) {
-                    for (let colOffset = -1; colOffset <= 1; colOffset += 1) {
-                        if (rowOffset === 0 && colOffset === 0) {
-                            continue;
-                        }
-                        addMove(moves, row + rowOffset, col + colOffset);
-                    }
-                }
-            }
-
-            return moves;
-        }
-
-        function renderBoard() {
-            boardElement.innerHTML = '';
-
-            for (let row = 0; row < 8; row += 1) {
-                for (let col = 0; col < 8; col += 1) {
-                    const square = document.createElement('div');
-                    const isLight = (row + col) % 2 === 0;
-                    const piece = board[row][col];
-                    const squareKey = getSquareKey(row, col);
-
-                    square.className = 'square ' + (isLight ? 'light' : 'dark');
-                    square.dataset.row = row;
-                    square.dataset.col = col;
-
-                    if (piece) {
-                        square.textContent = PIECE_SYMBOLS[piece];
-                        square.classList.add(isWhite(piece) ? 'white-piece' : 'black-piece');
-                    }
-
-                    if (selectedSquare && selectedSquare.row === row && selectedSquare.col === col) {
-                        square.classList.add('selected');
-                    }
-
-                    if (possibleMoves.some((move) => move.row === row && move.col === col)) {
-                        square.classList.add('possible');
-                    }
-
-                    square.addEventListener('click', () => handleSquareClick(row, col));
-                    boardElement.appendChild(square);
-                }
-            }
-        }
-
-        function updateTurnDisplay() {
-            turnDisplay.textContent = currentPlayer === 'white' ? "White's turn" : "Black's turn";
-        }
-
-        function clearSelection() {
-            selectedSquare = null;
-            possibleMoves = [];
-        }
-
-        function handleSquareClick(row, col) {
-            if (gameOver) {
-                return;
-            }
-
-            const clickedPiece = board[row][col];
-            const isPossibleMove = possibleMoves.some(
-                (move) => move.row === row && move.col === col
-            );
-
-            if (selectedSquare && isPossibleMove) {
-                const movingPiece = board[selectedSquare.row][selectedSquare.col];
-                const capturedPiece = board[row][col];
-                board[row][col] = movingPiece;
-                board[selectedSquare.row][selectedSquare.col] = '';
-
-                // Simple pawn promotion to queen.
-                if (movingPiece === 'P' && row === 0) {
-                    board[row][col] = 'Q';
-                }
-                if (movingPiece === 'p' && row === 7) {
-                    board[row][col] = 'q';
-                }
-
-                if (capturedPiece === 'K') {
-                    gameOver = true;
-                    turnDisplay.textContent = 'Black wins! (White King captured)';
-                    clearSelection();
-                    renderBoard();
-                    return;
-                }
-                if (capturedPiece === 'k') {
-                    gameOver = true;
-                    turnDisplay.textContent = 'White wins! (Black King captured)';
-                    clearSelection();
-                    renderBoard();
-                    return;
-                }
-
-                currentPlayer = currentPlayer === 'white' ? 'black' : 'white';
-                clearSelection();
-                updateTurnDisplay();
-                renderBoard();
-                return;
-            }
-
-            if (pieceBelongsToCurrentPlayer(clickedPiece)) {
-                selectedSquare = { row, col };
-                possibleMoves = getLegalMoves(row, col);
-                renderBoard();
-                return;
-            }
-
-            clearSelection();
-            renderBoard();
-        }
-
-        function resetGame() {
-            board = cloneBoard(INITIAL_BOARD);
-            currentPlayer = 'white';
-            gameOver = false;
-            clearSelection();
-            updateTurnDisplay();
-            renderBoard();
-        }
-
-        resetButton.addEventListener('click', resetGame);
-        resetGame();
-    </script>
-</body>
-</html>
+{% block extra_js %}
+<script src="{% static 'games/js/chess.js' %}"></script>
+{% endblock %}
